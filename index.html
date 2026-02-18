@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bus Jam">
+  <link rel="manifest" href="manifest.json">
+  <title>Bus Jam 🚌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+  <!-- SPLASH SCREEN -->
+  <div id="splash-screen">
+    <div class="splash-bus-animation">
+      <div class="splash-road"></div>
+      <div class="splash-bus">🚌</div>
+    </div>
+    <h1 class="splash-title">BUS JAM</h1>
+    <p class="splash-sub">סדר את התנועה!</p>
+    <div class="splash-passengers">
+      <span class="pax-dot" style="background:#FF6B6B"></span>
+      <span class="pax-dot" style="background:#4ECDC4"></span>
+      <span class="pax-dot" style="background:#FFE66D"></span>
+      <span class="pax-dot" style="background:#A8E6CF"></span>
+      <span class="pax-dot" style="background:#FF8B94"></span>
+    </div>
+    <button id="btn-play" class="btn-primary pulse">▶ שחק עכשיו</button>
+    <div class="splash-meta">
+      <span id="total-coins">🪙 0</span>
+      <span id="total-stars">⭐ 0</span>
+    </div>
+  </div>
+
+  <!-- LEVEL SELECT SCREEN -->
+  <div id="level-screen" class="hidden">
+    <div class="screen-header">
+      <button class="btn-back" onclick="showSplash()">←</button>
+      <h2>בחר שלב</h2>
+      <div class="header-coins">🪙 <span id="header-coins">0</span></div>
+    </div>
+    <div id="level-grid" class="level-grid"></div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="hidden">
+    <!-- Top HUD -->
+    <div class="game-hud">
+      <button class="btn-icon" onclick="pauseGame()">⏸</button>
+      <div class="hud-center">
+        <div class="hud-level">שלב <span id="hud-level-num">1</span></div>
+        <div class="hud-moves">מהלכים: <span id="hud-moves">0</span></div>
+      </div>
+      <div class="hud-right">
+        <span class="hud-coins">🪙 <span id="hud-coins">0</span></span>
+      </div>
+    </div>
+
+    <!-- Passenger Queue -->
+    <div class="queue-section">
+      <div class="queue-label">תור נוסעים</div>
+      <div id="passenger-queue" class="passenger-queue"></div>
+    </div>
+
+    <!-- Main Game Area -->
+    <div class="game-area">
+      <canvas id="game-canvas"></canvas>
+      <div id="canvas-overlay"></div>
+    </div>
+
+    <!-- Docking Station -->
+    <div class="dock-section">
+      <div class="dock-label">תחנת איסוף</div>
+      <div id="docking-station" class="docking-station"></div>
+    </div>
+
+    <!-- Power-ups Bar -->
+    <div class="powerups-bar">
+      <button class="powerup-btn" id="btn-vip" onclick="usePowerUp('vip')" title="VIP Parking - חניה נוספת">
+        <span class="powerup-icon">🅿️</span>
+        <span class="powerup-name">VIP</span>
+        <span class="powerup-cost">🪙30</span>
+      </button>
+      <button class="powerup-btn" id="btn-shuffle" onclick="usePowerUp('shuffle')" title="Shuffle - ערבב נוסעים">
+        <span class="powerup-icon">🔀</span>
+        <span class="powerup-name">ערבב</span>
+        <span class="powerup-cost">🪙20</span>
+      </button>
+      <button class="powerup-btn" id="btn-tow" onclick="usePowerUp('tow')" title="Tow Truck - גרור רכב חסום">
+        <span class="powerup-icon">🚛</span>
+        <span class="powerup-name">גרירה</span>
+        <span class="powerup-cost">🪙50</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="pause-modal" class="modal hidden">
+    <div class="modal-box">
+      <h2>⏸ הפסקה</h2>
+      <button class="btn-primary" onclick="resumeGame()">▶ המשך</button>
+      <button class="btn-secondary" onclick="restartLevel()">🔄 התחל מחדש</button>
+      <button class="btn-secondary" onclick="showLevels()">📋 בחר שלב</button>
+    </div>
+  </div>
+
+  <!-- WIN MODAL -->
+  <div id="win-modal" class="modal hidden">
+    <div class="modal-box win-box">
+      <div class="win-animation">🎉</div>
+      <h2>כל הכבוד!</h2>
+      <div id="win-stars" class="win-stars"></div>
+      <div class="win-stats">
+        <div>מהלכים: <span id="win-moves">0</span></div>
+        <div>🪙 זכית: <span id="win-coins">0</span></div>
+      </div>
+      <button class="btn-primary" onclick="nextLevel()">שלב הבא ▶</button>
+      <button class="btn-secondary" onclick="restartLevel()">🔄 שחק שוב</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameover-modal" class="modal hidden">
+    <div class="modal-box gameover-box">
+      <div class="gameover-icon">🚧</div>
+      <h2>פקק תנועה!</h2>
+      <p>התחנה מלאה ואין התאמה</p>
+      <div class="powerup-suggestions">
+        <button class="btn-powerup-modal" onclick="usePowerUp('vip'); closeModal('gameover-modal')">
+          🅿️ VIP Parking <small>(🪙30)</small>
+        </button>
+        <button class="btn-powerup-modal" onclick="usePowerUp('shuffle'); closeModal('gameover-modal')">
+          🔀 ערבב נוסעים <small>(🪙20)</small>
+        </button>
+        <button class="btn-powerup-modal" onclick="activateTowMode(); closeModal('gameover-modal')">
+          🚛 גרור רכב <small>(🪙50)</small>
+        </button>
+      </div>
+      <button class="btn-secondary" onclick="restartLevel()">🔄 התחל מחדש</button>
+    </div>
+  </div>
+
+  <!-- TOW MODE INDICATOR -->
+  <div id="tow-indicator" class="tow-indicator hidden">
+    🚛 בחר רכב לגרירה
+    <button onclick="cancelTowMode()">✕</button>
+  </div>
+
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+  <script>
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('SW registered:', reg.scope))
+          .catch(err => console.log('SW error:', err));
+      });
+    }
+  </script>
+</body>
+</html>
